@@ -26,6 +26,13 @@ path = "src/lib.rs"
 name = "attestation-verifier"
 path = "src/main.rs"
 
+# Explicit, not `workspace = true`: that inheritance only resolves inside this repository's workspace root, and this crate must build on its own (its
+# Dockerfile is the published reproducible-build recipe). It broke that on 2026-10-23, when the workspace lints were introduced, and the recipe failed
+# unnoticed until 2026-11-10. Keep these two tables equal to [workspace.lints.rust] of the root manifest.
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
 [dependencies]
 thiserror = "1"
 # Nitro: real COSE_Sign1 + AWS Nitro root CA chain verification (Evervault,
@@ -38,7 +45,10 @@ aws-nitro-enclaves-nsm-api = { version = "0.4", optional = true }
 dstack-sdk = { version = "0.1", optional = true }
 hex = { version = "0.4", optional = true }
 dcap-qvl = { version = "0.6", optional = true }
-tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# Replaying dstack's RTMR3 event log against a verified quote (dstack.rs `verify_rtmr3_event_log`).
+sha2 = { version = "0.10", optional = true }
+serde_json = { version = "1", optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 # --random-nonce (main.rs, added 2026-09-30 after a real external review):
 # real OS-CSPRNG bytes for a freshness-provable live attestation check, not
 # a hand-rolled time/pid-based value. Already present in this crate's own
@@ -58,9 +68,9 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "test-util"] }
 # actually needs.
 default = ["nitro", "dstack"]
 nitro = ["dep:attestation-doc-validation", "dep:aws-nitro-enclaves-nsm-api"]
-dstack = ["dep:dstack-sdk", "dep:hex", "dep:dcap-qvl"]
+dstack = ["dep:dstack-sdk", "dep:hex", "dep:dcap-qvl", "dep:sha2", "dep:serde_json"]
 
-# Reproducible-build settings (TODO.md item #15's recipe, applied here too).
+# Reproducible-build settings (the recipe of the Dockerfile, applied here too).
 # Cargo only honors [profile.*] from the WORKSPACE ROOT manifest, so while
 # this crate lives inside the main tachpawl workspace these are silently
 # ignored there (the root's own identical settings apply instead) -- they

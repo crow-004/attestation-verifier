@@ -18,8 +18,7 @@ TEE (so not even that operator can read a share directly) is worth doing.
 But TEE attestation only proves *what code is running* — it doesn't prove
 that code is honest, unless the code itself can be independently reviewed
 and its measurement independently reproduced. This crate is the second half
-of that story (the first half is the reproducible-build work — see the main
-project's `TODO.md` item #15): given a published, audited commit and its
+of that story (the first half is the reproducible-build work): given a published, audited commit and its
 expected measurement, this tool lets anyone check that a live node is
 actually running it.
 
@@ -216,13 +215,13 @@ genuinely open:
   verify a real captured document/quote end-to-end. Full account, including
   the real infrastructure problems hit capturing the TDX one (a private GHCR
   package, a CVM stuck "stopped", a required-but-not-auto-injected
-  `dstack.sock` mount): TODO.md item #15 in the main repository.
+  `dstack.sock` mount).
 - **Nodes don't yet expose a "quote for this nonce" endpoint of their own**
   — the "Checking someone else's node" recipe above works today because
   this CLI itself can be run by the node operator, but a real design
   partner would reasonably want this built into `tee-service`/`authority-service`
   directly rather than asking an operator to separately clone and run this
-  tool. Tracked, not started: TODO.md item #15.
+  tool. Not started.
 
 ## Building it yourself
 
@@ -298,14 +297,14 @@ checkable by you, right now."
 
 ```
 sha256 (attestation-verifier, x86_64-unknown-linux-musl, release):
-55c6120f91551f00a2ffb7453c8b8b4283f84d4f0c552becf54263e3c519d524
+1f6ac611ce4ec9e2ba3943323093e1cb5e7eb1d07f8527db6f1bf3ef2727b204
 ```
 
 Verified for real, not asserted: built twice, independently, with `--no-cache`
 both times so Docker's own layer cache couldn't fake a match — both builds
-produced this exact byte-identical binary. Reproduce that check yourself with
-`scripts/wsl-check-attestation-verifier-reproducible-build.sh` in the main
-repository, or with the two commands above run twice back to back.
+produced this exact byte-identical binary. Reproduce that check yourself with the two commands above run twice back to back.
+
+(Updated 2026-12-07 for everything the source gained since 2026-10-01: the signature-algorithm allowlist for Nitro documents, replay of the TDX event log, an allowlist of quote versions, the per-launch identifier field, a non-root image, and updated dependencies. The hash above, from this paragraph's date on, is the result of two independent `--no-cache` builds that gave the same bytes; previous hash `55c6120f91551f00a2ffb7453c8b8b4283f84d4f0c552becf54263e3c519d524`.)
 
 (Updated 2026-10-01, twice the same day. First for the TCB/RTMR/PCCS/nonce
 fixes — previous hash `df05ec1672be348e58c0daeafe3c190f6f1fb04b62e432c522ab18f321819b14`
@@ -315,8 +314,7 @@ previous hash `f13a22c56382c1ab80922a0830b424912ef90bf55bcc8939059243d39061a3d1`
 This crate's whole point is that the published hash always matches the
 current source, so it's updated here every time the source changes, not
 just at release milestones — both superseded hashes kept visible above
-rather than quietly overwritten, same reason the main project's TODO.md
-keeps superseded claims next to their corrections.)
+rather than quietly overwritten.)
 
 ## What this actually proves — scoped precisely, not oversold
 
@@ -346,8 +344,7 @@ time — but it does **not** let an outside party read the code behind that
 hash and confirm it's honest, the way they could for this crate itself.
 Closing that gap for the production binaries specifically needs one of:
 an independent security audit of that source (under NDA, with the audit
-firm publicly vouching for the exact commit and its hash — see the main
-project's `TODO.md` item #15), or Tachpawl open-sourcing more of that
+firm publicly vouching for the exact commit and its hash), or Tachpawl open-sourcing more of that
 stack over time. Neither is done yet. Stated here precisely so nobody
 reads more into "Code is Law" than what's actually true today.
 

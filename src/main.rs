@@ -6,19 +6,17 @@
 //! partner, an auditor -- can `cargo build` this crate themselves from this
 //! published source, and independently check any node against a published
 //! expected measurement, without trusting Tachpawl's own verification claims.
-//! See TODO.md item #11's "open, reproducible verifier" plan and item #15's
-//! reproducible-build work, which this tool is the other half of: item #15
+//! This tool is the other half of the reproducible-build work: that work
 //! lets someone confirm a published measurement corresponds to an audited
 //! commit; this tool lets them confirm a LIVE node's measurement matches that
 //! published value.
 //!
 //! Deliberately thin, on purpose: all the actual cryptographic verification --
-//! COSE_Sign1 + AWS root CA chain for Nitro, DCAP cert chain + Intel PCCS
+//! `COSE_Sign1` + AWS root CA chain for Nitro, DCAP cert chain + Intel PCCS
 //! collateral for TDX -- is this crate's own `attestation_verifier::
 //! {nitro,dstack}::verify_and_parse` (in `lib.rs`, `tee-adapter` re-exports
 //! the same modules for its own internal use, never duplicates them),
-//! already unit-tested, already run against real hardware (see TODO.md
-//! item #11).
+//! already unit-tested, already run against real hardware.
 //! This binary adds only: fetching or reading the input bytes, and comparing
 //! the resulting facts against a caller-supplied expected value. No new
 //! cryptography lives here.
@@ -42,7 +40,7 @@
 //!
 //! ## Known limitations, disclosed plainly (not fixed in this pass)
 //! - **Nitro PCR8 and nonce support exist as of 2026-09-30**, closing most of
-//!   a real external review's findings (see TODO.md item #15) -- but this
+//!   a real external review's findings -- but this
 //!   tool still can't independently establish that a Nitro EIF's signing
 //!   certificate (the thing PCR8 measures) belongs to Tachpawl specifically;
 //!   it can only compare PCR8 against a value you already trust came from
@@ -225,7 +223,7 @@ fn hex_encode(bytes: &[u8]) -> String {
 /// bytes rather than just comparing two hex strings.
 fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
     let s = s.trim().trim_start_matches("0x").trim_start_matches("0X");
-    if s.len() % 2 != 0 {
+    if !s.len().is_multiple_of(2) {
         return Err(format!("hex string has odd length: {s}"));
     }
     (0..s.len())

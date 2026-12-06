@@ -6,13 +6,14 @@
 //! nitro`/`::dstack`) for its own internal use -- this crate is the single
 //! source of truth for the verification logic; `tee-adapter` never
 //! duplicates it. Moved here verbatim from `tee-adapter/src/attestation/
-//! {nitro,dstack}.rs` (2026-09-29, see TODO.md item #11's "open, reproducible
-//! verifier" plan) specifically because neither module ever depended on
+//! {nitro,dstack}.rs` (2026-09-29) specifically because neither module ever depended on
 //! `kdf-core` or anything else proprietary -- both `AttestationFacts` structs
 //! are plain bytes/strings, so the split cost nothing architecturally.
 //!
 //! See the crate root `README.md` for what this is for and how to use the
 //! `attestation-verifier` binary built on top of it.
+
+pub mod cose;
 
 #[cfg(feature = "nitro")]
 pub mod nitro;
