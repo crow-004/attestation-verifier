@@ -297,12 +297,14 @@ checkable by you, right now."
 
 ```
 sha256 (attestation-verifier, x86_64-unknown-linux-musl, release):
-1f6ac611ce4ec9e2ba3943323093e1cb5e7eb1d07f8527db6f1bf3ef2727b204
+51c87cafc207858836a16cb11fa8d11f6ba289792ecd019ea5f6a40c07139d2c
 ```
 
 Verified for real, not asserted: built twice, independently, with `--no-cache`
 both times so Docker's own layer cache couldn't fake a match — both builds
 produced this exact byte-identical binary. Reproduce that check yourself with the two commands above run twice back to back.
+
+(Updated 2026-12-08: `serde_json` 1.0.154 to 1.0.157 for RUSTSEC-2026-0650 and RUSTSEC-2026-0649; this tool parses the TDX event log, which is untrusted input. Two independent `--no-cache` builds gave the hash above; previous hash `1f6ac611ce4ec9e2ba3943323093e1cb5e7eb1d07f8527db6f1bf3ef2727b204`.)
 
 (Updated 2026-12-07 for everything the source gained since 2026-10-01: the signature-algorithm allowlist for Nitro documents, replay of the TDX event log, an allowlist of quote versions, the per-launch identifier field, a non-root image, and updated dependencies. The hash above, from this paragraph's date on, is the result of two independent `--no-cache` builds that gave the same bytes; previous hash `55c6120f91551f00a2ffb7453c8b8b4283f84d4f0c552becf54263e3c519d524`.)
 
